@@ -1,140 +1,140 @@
-# Pitot-Statik Sistem ve Uçuş Göstergeleri | Sanal Ölçüm Laboratuvarı
+# Pitot-Static System and Flight Instruments | Virtual Measurement Laboratory
 
-**AEE 203 – Measurement Techniques and Instrumentation** (2026–2027 Güz Dönemi) dersi kapsamında geliştirilmiş, tarayıcı tabanlı ve çift dilli (**TR / EN**) etkileşimli ölçüm laboratuvarıdır.
+A browser-based, bilingual (**TR / EN**) interactive measurement laboratory developed for the course **AEE 203 – Measurement Techniques and Instrumentation** (2026–2027 Fall Semester).
 
-Bu sanal laboratuvar, uçaklardaki temel pitot-statik uçuş göstergelerinin (**ASI**, **Barometrik Altimetre** ve **Varyometre / VSI**) fiziksel çalışma ilkelerini, statik ve dinamik ölçüm hatalarını (sıfır kayması/bias, yoğunluk farkı, 1. derece zaman sabiti gecikmesi) ve pnömatik tıkanma arızalarını gerçek zamanlı olarak deneyimlemek ve analitik olarak doğrulamak amacıyla tasarlanmıştır.
+This virtual laboratory is designed to let students experience, in real time, the physical operating principles of the basic pitot-static flight instruments found in aircraft (**ASI**, **Barometric Altimeter** and **Vertical Speed Indicator / VSI**), as well as static and dynamic measurement errors (zero drift/bias, density difference, first-order time-constant lag) and pneumatic blockage failures, and to verify them analytically.
 
-> **Canlı Demo (GitHub Pages):** [https://ilkerkok001.github.io/pitot-static-lab/](https://ilkerkok001.github.io/Pitot-Static-System-Flight-Instruments/)
-
----
-
-## Temel Özellikler
-
-* **Canlı Kokpit ve Pnömatik Tezgâh Simülatörü (`#sim`)**
-  * **3 Etkileşimli SVG Uçuş Göstergesi:** Hava Hızı Göstergesi (ASI), Kollsman pencereli Barometrik Altimetre ve 1. derece gecikmeli Varyometre (VSI).
-  * **Canlı Pnömatik Devre Şeması:** Toplam basınç (P<sub>t</sub>), statik basınç (P<sub>s</sub>), drenaj deliği ve alternatif statik valfi üzerindeki anlık basınçları ve tıkanma/hapsolma durumlarını renk kodlarıyla gösterir.
-  * **Tam Kontrol Paneli:** Gerçek hava hızı (TAS), irtifa (h), tırmanış/alçalış hızı (RoC), gerçek QNH, ISA sıcaklık sapması (ΔT), Kollsman ayarı, VSI zaman sabiti (τ) ve 4 bağımsız arıza enjeksiyon anahtarı.
-  * **8 Hazır Ders Senaryosu (Presets):** Normal düz uçuş, 10.000 ft IAS/TAS ayrışması, 20 hPa yanlış QNH hatası, VSI basamak testi, Pitot tıkanması, Pitot + Drenaj buzlanması, Statik port tıkanması ve Alternatif statik kaynak.
-* **8 Bölümlü Yapılandırılmış Eğitim İçeriği**
-  1. Pitot-Statik Sistem Ne Ölçer? (P<sub>t</sub>, P<sub>s</sub>, q ve ISA atmosferi)
-  2. Ölçüm Zinciri ve Üç Göstergenin İç Yapısı (pasif, sapma tipi, analog sınıflandırma)
-  3. Altimetre, Kollsman Ayarı (QNH) ve Sistematik Hata (*Zero Drift / Bias*)
-  4. Hava Hızı Göstergesi (ASI): IAS ve TAS Neden Farklıdır?
-  5. Varyometre (VSI) ve 1. Derece Dinamik Gecikme (τ) — *canlı HTML5 Canvas basamak tepkisi grafiği ile*
-  6. Tıkanma ve Arıza Senaryoları Karşılaştırma Matrisi
-  7. Yapılandırılmış Test Akışı, Canlı Bağımsız Analitik Doğrulama ve Model Sınırlamaları
-  8. 6 Soruluk Geri Bildirimli Arıza Teşhis ve Teori Quizi
-* **Çift Dil Desteği (TR / EN):** Üst menüden tek tıkla tüm sabit içerik, telemetri birimleri (`ft/dk` ↔ `ft/min`), uyarı mesajları, grafikler ve quiz anlık olarak Türkçe ve İngilizce arasında geçiş yapar.
-* **Sıfır Bağımlılık:** Harici kütüphane veya derleme aracı gerektirmez; saf HTML5, CSS3 ve Vanilla JavaScript ile çevrimdışı çalışır.
+> **Live Demo (GitHub Pages):** [https://ilkerkok001.github.io/pitot-static-lab/](https://ilkerkok001.github.io/Pitot-Static-System-Flight-Instruments/)
 
 ---
 
-## Fiziksel ve Matematiksel Model
+## Key Features
 
-Simülatör tüm göstergeleri sabit görseller yerine gerçek zamanlı fizik denklemlerinden hesaplar.
+* **Live Cockpit and Pneumatic Bench Simulator (`#sim`)**
+  * **3 Interactive SVG Flight Instruments:** Airspeed Indicator (ASI), Barometric Altimeter with Kollsman window, and Vertical Speed Indicator (VSI) with first-order lag.
+  * **Live Pneumatic Circuit Diagram:** Shows instantaneous pressures and blockage/trapped-pressure states on the total pressure (P<sub>t</sub>), static pressure (P<sub>s</sub>), drain hole and alternate static valve using color codes.
+  * **Full Control Panel:** True airspeed (TAS), altitude (h), rate of climb/descent (RoC), true QNH, ISA temperature deviation (ΔT), Kollsman setting, VSI time constant (τ) and 4 independent failure-injection switches.
+  * **8 Ready-Made Lesson Scenarios (Presets):** Normal level flight, IAS/TAS divergence at 10,000 ft, 20 hPa incorrect QNH error, VSI step test, Pitot blockage, Pitot + drain icing, Static port blockage, and Alternate static source.
+* **8-Section Structured Educational Content**
+  1. What Does the Pitot-Static System Measure? (P<sub>t</sub>, P<sub>s</sub>, q and the ISA atmosphere)
+  2. The Measurement Chain and Internal Structure of the Three Instruments (passive, deflection-type, analog classification)
+  3. Altimeter, Kollsman Setting (QNH) and Systematic Error (*Zero Drift / Bias*)
+  4. Airspeed Indicator (ASI): Why Do IAS and TAS Differ?
+  5. Vertical Speed Indicator (VSI) and First-Order Dynamic Lag (τ) — *with a live HTML5 Canvas step-response plot*
+  6. Blockage and Failure Scenarios Comparison Matrix
+  7. Structured Test Procedure, Live Independent Analytical Validation and Model Limitations
+  8. 6-Question Failure Diagnosis and Theory Quiz with Feedback
+* **Bilingual Support (TR / EN):** With a single click in the top menu, all static content, telemetry units (`ft/dk` ↔ `ft/min`), warning messages, plots and the quiz instantly switch between Turkish and English.
+* **Zero Dependencies:** Requires no external libraries or build tools; runs offline with pure HTML5, CSS3 and Vanilla JavaScript.
 
-### ISA Troposfer Statik Basınç Modeli (h ≤ 36.089 ft)
+---
+
+## Physical and Mathematical Model
+
+The simulator computes all instruments from real-time physics equations rather than static visuals.
+
+### ISA Troposphere Static Pressure Model (h ≤ 36,089 ft)
 
 ```text
 Ps(h) = P0 · (1 − L·h / T0) ^ ( g / (R·L) )
 ```
 
-Burada L = 0,0065 K/m, g = 9,80665 m/s², R = 287,05287 J/(kg·K) ve g/(R·L) ≈ 5,25588'dir.
+Here L = 0.0065 K/m, g = 9.80665 m/s², R = 287.05287 J/(kg·K) and g/(R·L) ≈ 5.25588.
 
-### Sıkıştırılamaz Bernoulli ve İşaretli Hava Hızı (M < 0,3)
+### Incompressible Bernoulli and Indicated Airspeed (M < 0.3)
 
 ```text
 q = Pt − Ps = ½ · ρ · V_TAS²
 
-V_IAS = √( 2 · q_ölç / ρ0 )
+V_IAS = √( 2 · q_meas / ρ0 )
 ```
 
-Burada ρ<sub>0</sub> = 1,225 kg/m³ standart deniz seviyesi hava yoğunluğudur.
+Here ρ<sub>0</sub> = 1.225 kg/m³ is the standard sea-level air density.
 
-### VSI 1. Derece Dinamik Tepki Modeli
+### VSI First-Order Dynamic Response Model
 
 ```text
-τ · d(VSI_gösterge)/dt + VSI_gösterge = VSI_gerçek
+τ · d(VSI_indicated)/dt + VSI_indicated = VSI_true
 ```
 
-Basamak tırmanış girişi için analitik çözüm:
+Analytical solution for a step climb input:
 
 ```text
 VSI(t) = RoC · (1 − e^(−t/τ))
 ```
 
-t = τ anında gösterge, gerçek değerin %63,2'sine ulaşır.
+At t = τ, the indicator reaches 63.2% of the true value.
 
-### Pnömatik Arıza Mantığı
+### Pneumatic Failure Logic
 
-* **Pitot tıkalı, drenaj açık:** P<sub>t,hat</sub> = P<sub>s</sub> ⇒ q<sub>ölç</sub> = 0 ⇒ ASI = 0 kt.
-* **Pitot + drenaj tıkalı:** P<sub>t,hat</sub> tıkanma anındaki değerde kilitlenir (P<sub>t,hapsolmuş</sub>); irtifa değiştikçe P<sub>s</sub> değiştiğinden ASI altimetre gibi davranır.
-* **Statik port tıkalı:** P<sub>s,hat</sub> kilitlenir; altimetre donar, VSI sıfıra iner, tırmanışta ASI olduğundan düşük hız okur.
+* **Pitot blocked, drain open:** P<sub>t,line</sub> = P<sub>s</sub> ⇒ q<sub>meas</sub> = 0 ⇒ ASI = 0 kt.
+* **Pitot + drain blocked:** P<sub>t,line</sub> locks at its value at the moment of blockage (P<sub>t,trapped</sub>); since P<sub>s</sub> changes with altitude, the ASI behaves like an altimeter.
+* **Static port blocked:** P<sub>s,line</sub> locks; the altimeter freezes, the VSI decays to zero, and in a climb the ASI reads lower than the actual speed.
 
 ---
 
-## Bağımsız Doğrulama (Independent Validation)
+## Independent Validation
 
-Bölüm 7'deki **"Simülatörle Doğrula"** aracı, fizik motorunu 4 bağımsız analitik el hesabıyla canlı olarak karşılaştırır:
+The **"Verify with Simulator"** tool in Section 7 compares the physics engine live against 4 independent analytical hand calculations:
 
-| Durum | Girdiler | Analitik El Hesabı | Doğrulanan Kavram |
+| Case | Inputs | Analytical Hand Calculation | Concept Verified |
 | :--- | :--- | :--- | :--- |
-| **V1** | h = 0 ft, TAS = 100 kt, QNH = 1013,25 hPa | q = 16,21 hPa, IAS = 100,0 kt | Deniz seviyesi kalibrasyonu |
-| **V2** | h = 10.000 ft, TAS = 150 kt, ISA | P<sub>s</sub> = 696,82 hPa, IAS = 128,9 kt | İrtifa yoğunluk etkisi (ρ/ρ<sub>0</sub>) |
-| **V3** | h = 0 ft, Gerçek QNH = 993,25, Ayar = 1013,25 | Okunan İrtifa = +550,9 ft | Kollsman sistematik bias |
-| **V4** | RoC = +1000 ft/dk, τ = 6,0 s, t = 6,0 s | VSI(τ) = 632,1 ft/dk (%63,2) | 1. derece zaman sabiti |
+| **V1** | h = 0 ft, TAS = 100 kt, QNH = 1013.25 hPa | q = 16.21 hPa, IAS = 100.0 kt | Sea-level calibration |
+| **V2** | h = 10,000 ft, TAS = 150 kt, ISA | P<sub>s</sub> = 696.82 hPa, IAS = 128.9 kt | Altitude density effect (ρ/ρ<sub>0</sub>) |
+| **V3** | h = 0 ft, True QNH = 993.25, Setting = 1013.25 | Indicated Altitude = +550.9 ft | Kollsman systematic bias |
+| **V4** | RoC = +1000 ft/min, τ = 6.0 s, t = 6.0 s | VSI(τ) = 632.1 ft/min (63.2%) | First-order time constant |
 
 ---
 
-## Model Varsayımları ve Sınırlamalar
+## Model Assumptions and Limitations
 
-* **Sıkıştırılabilirlik Sınırı:** ASI hesabı sıkıştırılamaz Bernoulli akışına dayanır (M < 0,3 için geçerlidir; daha yüksek hızlarda telemetri tablosunda uyarı gösterilir).
-* **Atmosfer Sınırı:** Sabit sıcaklık düşüş oranlı (L = 0,0065 K/m) ISA troposfer modeli 36.089 ft altına kadar geçerlidir; stratosfer bölgesi modellenmemiştir.
-* **Mekanik İdealizasyon:** Dişli boşluğu (backlash), kapsül histerezisi ve hücum açısına bağlı statik konum hatası (PEC) pedagojik sadelik amacıyla ihmal edilmiştir.
+* **Compressibility Limit:** The ASI calculation is based on incompressible Bernoulli flow (valid for M < 0.3; a warning is shown in the telemetry table at higher speeds).
+* **Atmosphere Limit:** The ISA troposphere model with a constant lapse rate (L = 0.0065 K/m) is valid up to 36,089 ft; the stratosphere is not modeled.
+* **Mechanical Idealization:** Gear backlash, capsule hysteresis and angle-of-attack-dependent static position error (PEC) are neglected for pedagogical simplicity.
 
 ---
 
-## Dosya Yapısı
+## File Structure
 
 ```text
 pitot-static-lab/
-├── index.html   # Sayfa iskeleti, SVG kokpit kadranları, pnömatik şema ve 8 eğitim bölümü
-├── style.css    # Koyu kokpit paneli ve açık akademik içerik teması (duyarlı tasarım)
-├── sim.js       # ISA/Bernoulli fizik motoru, VSI Canvas grafiği, doğrulama ve quiz mantığı
-├── i18n.js      # Türkçe / İngilizce (TR / EN) anlık dil değiştirme modülü
-└── README.md    # Proje dokümantasyonu
+├── index.html   # Page skeleton, SVG cockpit dials, pneumatic diagram and 8 educational sections
+├── style.css    # Dark cockpit panel and light academic content theme (responsive design)
+├── sim.js       # ISA/Bernoulli physics engine, VSI Canvas plot, validation and quiz logic
+├── i18n.js      # Turkish / English (TR / EN) instant language-switching module
+└── README.md    # Project documentation
 ```
 
 ---
 
-## Kurulum ve Çalıştırma
+## Installation and Usage
 
-### Yerel Bilgisayarda Çalıştırma
+### Running Locally
 
-1. Depoyu klonlayın veya dosyaları aynı klasöre indirin:
+1. Clone the repository or download the files into the same folder:
 
    ```bash
-   git clone https://github.com/<kullanici-adin>/<repo-adin>.git
-   cd <repo-adin>
+   git clone https://github.com/<your-username>/<your-repo>.git
+   cd <your-repo>
    ```
 
-2. `index.html` dosyasını doğrudan herhangi bir modern web tarayıcısında açın **veya** VS Code'da **Live Server** eklentisi ile çalıştırın.
+2. Open the `index.html` file directly in any modern web browser **or** run it with the **Live Server** extension in VS Code.
 
-### GitHub Pages ile Yayınlama
+### Publishing with GitHub Pages
 
-1. Proje dosyalarını GitHub deposuna yükleyin (`main` dalı kök dizinine).
-2. Depo ayarlarından **Settings → Pages → Source** bölümünde `Deploy from a branch` ve `main / (root)` seçeneğini kaydedin.
-3. Birkaç dakika içinde site canlı bağlantı üzerinden erişilebilir olacaktır.
-
----
-
-## Yapay Zekâ Kullanım Beyanı (AI Use Record)
-
-AEE 203 ders yönergesi uyarınca, bu projenin arayüz prototiplenmesi, SVG kadran çizim yardımcıları ve çift dilli çeviri altyapısının oluşturulmasında üretken yapay zekâ araçlarından destek alınmıştır. Tüm fiziksel denklemler (ISA barometrik bağıntısı, Bernoulli denklemi, 1. derece VSI basamak tepkisi), birimler, tıkanma arıza senaryoları ve Bölüm 7'deki 4 referans doğrulama noktası ekip üyeleri tarafından bağımsız el hesapları ve ders kaynaklarıyla kontrol edilerek doğrulanmıştır.
+1. Upload the project files to your GitHub repository (to the root directory of the `main` branch).
+2. In the repository settings, go to **Settings → Pages → Source** and save the `Deploy from a branch` and `main / (root)` options.
+3. Within a few minutes, the site will be accessible via the live link.
 
 ---
 
-## Kaynaklar
+## Artificial Intelligence Use Record (AI Use Record)
+
+In accordance with the AEE 203 course guidelines, generative AI tools were used to support the interface prototyping of this project, the SVG dial drawing helpers and the creation of the bilingual translation infrastructure. All physical equations (ISA barometric relation, Bernoulli equation, first-order VSI step response), units, blockage failure scenarios and the 4 reference validation points in Section 7 were checked and verified by the team members through independent hand calculations and course sources.
+
+---
+
+## References
 
 * Morris, A. S., & Langari, R. (2021). *Measurement and Instrumentation: Theory and Application* (3rd ed.). Academic Press / Elsevier.
 * Federal Aviation Administration (FAA). *Instrument Flying Handbook* (FAA-H-8083-15B), Chapters 5–7.
@@ -142,9 +142,9 @@ AEE 203 ders yönergesi uyarınca, bu projenin arayüz prototiplenmesi, SVG kadr
 
 ---
 
-## Ders ve Ekip Bilgileri
+## Course and Team Information
 
-* **Üniversite / Bölüm:** Sivas Bilim ve Teknoloji Üniversitesi – Uçak Mühendisliği Bölümü
-* **Ders:** AEE 203 Measurement Techniques and Instrumentation
-* **Ders Sorumlusu:** Dr. Öğr. Üyesi H. Amiri
-* **Hazırlayan:** İlker Kök
+* **University / Department:** Sivas University of Science and Technology – Department of Aeronautical Engineering
+* **Course:** AEE 203 Measurement Techniques and Instrumentation
+* **Course Instructor:** Asst. Prof. H. Amiri
+* **Prepared by:** İlker Kök
