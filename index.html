@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pitot-Statik Sistem ve Uçuş Göstergeleri | AEE 203 Sanal Laboratuvarı</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Üst Sabit Gezinme Çubuğu -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#sim">AEE 203 · Pitot-Statik Lab</a>
+      <nav class="nav-links" aria-label="Bölüm Menüsü">
+        <a href="#sim">Simülatör</a>
+        <a href="#sec1">1 Ne Ölçer</a>
+        <a href="#sec2">2 İç Yapı</a>
+        <a href="#sec3">3 Altimetre</a>
+        <a href="#sec4">4 ASI</a>
+        <a href="#sec5">5 VSI (τ)</a>
+        <a href="#sec6">6 Arızalar</a>
+        <a href="#sec7">7 Doğrulama</a>
+        <a href="#sec8">8 Quiz</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+            <button class="lang-btn active" data-lang="tr" type="button">TR</button>
+            <button class="lang-btn" data-lang="en" type="button">EN</button>
+          </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Başlık -->
+  <section class="hero">
+    <div class="container">
+      <div class="badge">AEE 203 Measurement Techniques &amp; Instrumentation</div>
+      <h1>Pitot-Statik Sistem ve Uçuş Göstergeleri</h1>
+      <p class="lead">
+        Hava hızı göstergesi (ASI), barometrik altimetre ve varyometrenin (VSI) çalışma fiziğini,
+        statik/dinamik hatalarını ve pnömatik tıkanma arızalarını bizzat kurcalayarak öğrenin.
+      </p>
+    </div>
+  </section>
+
+  <!-- ANA SİMÜLATÖR PANELİ -->
+  <section id="sim" class="sim-wrapper">
+    <div class="container">
+      <div class="sim-header">
+        <div>
+          <h2>Kokpit ve Pnömatik Tezgâh Simülatörü</h2>
+          <p class="sim-sub">Uçuş koşullarını veya tıkanma anahtarlarını değiştirin; üç gösterge ve basınç hatlarının tepkisini anlık izleyin.</p>
+        </div>
+        <div class="sim-actions">
+          <button id="btnRunPause" class="btn btn-primary" type="button">⏸ Duraklat</button>
+          <button id="btnReset" class="btn btn-ghost" type="button">↺ Varsayılan Kurulum</button>
+        </div>
+      </div>
+
+      <!-- Hazır Senaryo Seçici -->
+      <div class="preset-bar">
+        <span class="preset-label">Hazır Senaryo:</span>
+        <button class="preset-btn active" data-preset="normal" type="button">Normal Düz Uçuş (SL)</button>
+        <button class="preset-btn" data-preset="highAlt" type="button">10.000 ft: IAS vs TAS</button>
+        <button class="preset-btn" data-preset="qnhError" type="button">Yanlış QNH (Alçak Basınç)</button>
+        <button class="preset-btn" data-preset="vsiStep" type="button">VSI Basamak Testi (τ)</button>
+        <button class="preset-btn preset-warn" data-preset="pitotOnly" type="button">Arıza: Pitot Tıkalı</button>
+        <button class="preset-btn preset-danger" data-preset="pitotDrain" type="button">Arıza: Pitot + Drenaj (Buz)</button>
+        <button class="preset-btn preset-danger" data-preset="staticBlock" type="button">Arıza: Statik Port Tıkalı</button>
+        <button class="preset-btn preset-warn" data-preset="altStatic" type="button">Alternatif Statik Kaynak</button>
+      </div>
+
+      <!-- Aktif Senaryo / Uyarı Şeridi -->
+      <div id="statusBanner" class="status-banner status-ok">
+        Sistem normal çalışıyor: Pitot ve statik hatlar açık, ISA standart atmosferi (1013.25 hPa, 15 °C).
+      </div>
+
+      <!-- 3 Kokpit Göstergesi -->
+      <div class="gauges-grid">
+        <!-- ASI -->
+        <div class="gauge-card">
+          <div class="gauge-title">Hava Hızı Göstergesi (ASI)</div>
+          <svg id="svgAsi" viewBox="0 0 200 200" class="gauge-svg" aria-label="Hava Hızı Göstergesi">
+            <circle cx="100" cy="100" r="94" class="dial-bezel" />
+            <circle cx="100" cy="100" r="86" class="dial-face" />
+            <g id="asiTicks"></g>
+            <text x="100" y="64" class="dial-label">AIRSPEED</text>
+            <text x="100" y="142" class="dial-unit">KNOTS (IAS)</text>
+            <g id="asiNeedle" transform="rotate(0 100 100)">
+              <polygon points="97,114 103,114 101,24 99,24" class="needle-white" />
+              <circle cx="100" cy="100" r="7" class="needle-cap" />
+            </g>
+          </svg>
+          <div class="gauge-readout">
+            <span id="readIas" class="readout-val">100.0</span> <span class="readout-unit">kt IAS</span>
+          </div>
+          <div id="errIas" class="readout-sub">Gerçek TAS: 100.0 kt (Δ: 0.0 kt)</div>
+        </div>
+
+        <!-- ALTIMETRE -->
+        <div class="gauge-card">
+          <div class="gauge-title">Barometrik Altimetre</div>
+          <svg id="svgAlt" viewBox="0 0 200 200" class="gauge-svg" aria-label="Altimetre">
+            <circle cx="100" cy="100" r="94" class="dial-bezel" />
+            <circle cx="100" cy="100" r="86" class="dial-face" />
+            <g id="altTicks"></g>
+            <!-- Kollsman Penceresi -->
+            <rect x="134" y="90" width="40" height="20" rx="3" class="kollsman-box" />
+            <text id="kollsmanText" x="154" y="104" class="kollsman-text">1013</text>
+            <text x="100" y="66" class="dial-label">ALT</text>
+            <text x="100" y="144" class="dial-unit">×100 / ×1000 FT</text>
+            <!-- 1000 ft Kısa Kalın İbre -->
+            <g id="altNeedle1000" transform="rotate(0 100 100)">
+              <polygon points="95,108 105,108 103,52 100,44 97,52" class="needle-orange" />
+            </g>
+            <!-- 100 ft Uzun İnce İbre -->
+            <g id="altNeedle100" transform="rotate(0 100 100)">
+              <polygon points="97.5,116 102.5,116 101,24 99,24" class="needle-white" />
+              <circle cx="100" cy="100" r="7" class="needle-cap" />
+            </g>
+          </svg>
+          <div class="gauge-readout">
+            <span id="readAlt" class="readout-val">0</span> <span class="readout-unit">ft</span>
+          </div>
+          <div id="errAlt" class="readout-sub">Gerçek İrtifa: 0 ft (Hata: 0 ft)</div>
+        </div>
+
+        <!-- VSI -->
+        <div class="gauge-card">
+          <div class="gauge-title">Varyometre (VSI)</div>
+          <svg id="svgVsi" viewBox="0 0 200 200" class="gauge-svg" aria-label="Varyometre">
+            <circle cx="100" cy="100" r="94" class="dial-bezel" />
+            <circle cx="100" cy="100" r="86" class="dial-face" />
+            <g id="vsiTicks"></g>
+            <text x="116" y="74" class="dial-label">UP ↑</text>
+            <text x="116" y="132" class="dial-label">DN ↓</text>
+            <text x="114" y="104" class="dial-unit">×100 FT/MIN</text>
+            <g id="vsiNeedle" transform="rotate(-90 100 100)">
+              <polygon points="97.5,112 102.5,112 101,26 99,26" class="needle-white" />
+              <circle cx="100" cy="100" r="7" class="needle-cap" />
+            </g>
+          </svg>
+          <div class="gauge-readout">
+            <span id="readVsi" class="readout-val">0</span> <span class="readout-unit">ft/dk</span>
+          </div>
+          <div id="errVsi" class="readout-sub">Gerçek Dikey Hız: 0 ft/dk (τ = 6 s)</div>
+        </div>
+      </div>
+
+      <!-- Canlı Pnömatik Devre Şeması -->
+      <div class="plumbing-card">
+        <div class="plumbing-header">
+          <span>Canlı Pnömatik Basınç Hatları ve Tıkanma Durumu</span>
+          <div class="legend">
+            <span class="leg-item"><i class="dot dot-pt"></i> Toplam Basınç (P<sub>t</sub>)</span>
+            <span class="leg-item"><i class="dot dot-ps"></i> Statik Basınç (P<sub>s</sub>)</span>
+            <span class="leg-item"><i class="dot dot-err"></i> Tıkalı / Hapsolmuş Basınç</span>
+          </div>
+        </div>
+        <svg viewBox="0 0 920 215" class="plumbing-svg" aria-label="Pnömatik Devre Şeması">
+          <!-- Pitot Tüpü Bloğu -->
+          <rect x="20" y="25" width="135" height="62" rx="8" class="node-box" />
+          <text x="87" y="48" class="node-title">PİTOT TÜPÜ</text>
+          <text x="87" y="65" class="node-sub" id="svgPtTrue">Pₜ = 1029.5 hPa</text>
+          <!-- Drenaj Deliği -->
+          <line x1="87" y1="87" x2="87" y2="110" id="lineDrain" class="pipe-pt" />
+          <rect x="44" y="110" width="86" height="24" rx="4" class="drain-box" id="boxDrain" />
+          <text x="87" y="126" class="drain-text" id="txtDrain">Drenaj: AÇIK</text>
+
+          <!-- Statik Port Bloğu -->
+          <rect x="20" y="148" width="135" height="52" rx="8" class="node-box" />
+          <text x="87" y="170" class="node-title">STATİK PORT</text>
+          <text x="87" y="187" class="node-sub" id="svgPsTrue">Pₛ = 1013.3 hPa</text>
+
+          <!-- Alternatif Statik Valfi -->
+          <rect x="215" y="160" width="138" height="36" rx="6" class="alt-box" id="boxAltStatic" />
+          <text x="284" y="182" class="alt-text" id="txtAltStatic">Alt. Statik: KAPALI</text>
+          <line x1="284" y1="160" x2="284" y2="140" id="lineAltStatic" class="pipe-off" />
+
+          <!-- Ana Pitot Hattı -->
+          <path d="M 155 56 L 440 56" id="pipePtMain" class="pipe-pt" />
+          <!-- Ana Statik Hattı -->
+          <path d="M 155 174 L 195 174 L 195 140 L 790 140" id="pipePsMain" class="pipe-ps" />
+          <!-- Statik Dallanmaları -->
+          <path d="M 480 140 L 480 90" id="pipePsAsi" class="pipe-ps" />
+          <path d="M 635 140 L 635 90" id="pipePsAlt" class="pipe-ps" />
+          <path d="M 790 140 L 790 90" id="pipePsVsi" class="pipe-ps" />
+
+          <!-- Tıkanma İşaretleri (JS ile görünür yapılır) -->
+          <g id="badgePitotBlock" class="fault-badge hidden">
+            <rect x="172" y="42" width="76" height="26" rx="5" fill="#dc2626" />
+            <text x="210" y="59" class="fault-badge-txt">✕ TIKALI</text>
+          </g>
+          <g id="badgeStaticBlock" class="fault-badge hidden">
+            <rect x="160" y="126" width="76" height="26" rx="5" fill="#dc2626" />
+            <text x="198" y="143" class="fault-badge-txt">✕ TIKALI</text>
+          </g>
+
+          <!-- Hat Üzeri Basınç Etiketleri -->
+          <text x="330" y="46" class="pipe-label-pt" id="svgPtLine">Hat Pₜ: 1029.5 hPa</text>
+          <text x="395" y="160" class="pipe-label-ps" id="svgPsLine">Hat Pₛ: 1013.3 hPa</text>
+
+          <!-- 3 Cihaz Kutusu -->
+          <rect x="440" y="22" width="120" height="68" rx="8" class="inst-box" />
+          <text x="500" y="45" class="inst-title">ASI</text>
+          <text x="500" y="62" class="inst-sub">Diyafram: Pₜ − Pₛ</text>
+          <text x="500" y="78" class="inst-val" id="svgAsiQ">q = 16.2 hPa</text>
+
+          <rect x="580" y="22" width="115" height="68" rx="8" class="inst-box" />
+          <text x="637" y="45" class="inst-title">ALTİMETRE</text>
+          <text x="637" y="62" class="inst-sub">Aneroid Kapsül</text>
+          <text x="637" y="78" class="inst-val" id="svgAltPs">Sadece Pₛ</text>
+
+          <rect x="715" y="22" width="185" height="68" rx="8" class="inst-box" />
+          <text x="807" y="45" class="inst-title">VARYOMETRE (VSI)</text>
+          <text x="807" y="62" class="inst-sub">Diyafram + Kılcal Sızıntı</text>
+          <text x="807" y="78" class="inst-val" id="svgVsiTau">1. Derece: τ = 6.0 s</text>
+        </svg>
+      </div>
+
+      <!-- Kontrol ve Telemetri 3'lü Paneli -->
+      <div class="controls-grid">
+        <!-- Sütun 1: Uçuş Koşulları -->
+        <div class="ctrl-panel">
+          <h3>Uçuş Koşulları (Gerçek Girdi)</h3>
+
+          <div class="ctrl-row">
+            <label for="slTas">Gerçek Hava Hızı (TAS) <strong id="valTas">100 kt</strong></label>
+            <input id="slTas" type="range" min="0" max="220" step="1" value="100" />
+          </div>
+
+          <div class="ctrl-row">
+            <label for="slAlt">Gerçek İrtifa (h) <strong id="valAlt">0 ft</strong></label>
+            <input id="slAlt" type="range" min="0" max="25000" step="100" value="0" />
+          </div>
+
+          <div class="ctrl-row">
+            <label for="slRoc">Dikey Hız (Tırmanış/Alçalış) <strong id="valRoc">0 ft/dk</strong></label>
+            <input id="slRoc" type="range" min="-2000" max="2000" step="100" value="0" />
+          </div>
+
+          <div class="ctrl-row">
+            <label for="slQnhTrue">Gerçek Deniz Sev. Basıncı (QNH) <strong id="valQnhTrue">1013.25 hPa</strong></label>
+            <input id="slQnhTrue" type="range" min="960" max="1050" step="0.25" value="1013.25" />
+          </div>
+
+          <div class="ctrl-row">
+            <label for="slIsaDev">ISA Sıcaklık Sapması (ΔT) <strong id="valIsaDev">0 °C</strong></label>
+            <input id="slIsaDev" type="range" min="-30" max="30" step="1" value="0" />
+          </div>
+        </div>
+
+        <!-- Sütun 2: Pilot Ayarları ve Arıza Enjeksiyonu -->
+        <div class="ctrl-panel">
+          <h3>Pilot Ayarları &amp; Arıza Enjeksiyonu</h3>
+
+          <div class="ctrl-row">
+            <label for="slQnhSet">Altimetre Kollsman Ayarı <strong id="valQnhSet">1013.25 hPa</strong></label>
+            <input id="slQnhSet" type="range" min="960" max="1050" step="0.25" value="1013.25" />
+          </div>
+
+          <div class="ctrl-row">
+            <label for="slTau">VSI Zaman Sabiti (τ) <strong id="valTau">6.0 s</strong></label>
+            <input id="slTau" type="range" min="1" max="15" step="0.5" value="6" />
+          </div>
+
+          <div class="fault-switches">
+            <label class="switch-row">
+              <input id="chkPitot" type="checkbox" />
+              <span>Pitot Girişi Tıkalı (Buz / Böcek / Kılıf)</span>
+            </label>
+            <label class="switch-row">
+              <input id="chkDrain" type="checkbox" />
+              <span>Pitot Drenaj Deliği Tıkalı</span>
+            </label>
+            <label class="switch-row">
+              <input id="chkStatic" type="checkbox" />
+              <span>Ana Statik Port Tıkalı</span>
+            </label>
+            <label class="switch-row switch-alt">
+              <input id="chkAltStatic" type="checkbox" />
+              <span>Alternatif Statik Kaynak Açık (Kabin İçi)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Sütun 3: Canlı Telemetri ve Hata İzleyici -->
+        <div class="ctrl-panel">
+          <h3>Canlı Telemetri &amp; Ölçüm Hataları</h3>
+          <table class="tele-table">
+            <tbody>
+              <tr><td>Ortam Statik Basıncı (P<sub>s</sub>)</td><td id="telPs">1013.25 hPa</td></tr>
+              <tr><td>Gerçek Toplam Basınç (P<sub>t</sub>)</td><td id="telPt">1029.46 hPa</td></tr>
+              <tr><td>Ölçülen Fark Basınç (q<sub>ölç</sub>)</td><td id="telQ">16.21 hPa</td></tr>
+              <tr><td>Hava Yoğunluğu (ρ) / Sıcaklık</td><td id="telRho">1.225 kg/m³ · 15.0 °C</td></tr>
+              <tr><td>Mach Sayısı (Sıkıştırılamaz &lt; 0.3)</td><td id="telMach">M 0.15</td></tr>
+              <tr class="tele-sep"><td>ASI Sapması (IAS − TAS)</td><td id="telErrAsi">0.0 kt</td></tr>
+              <tr><td>Altimetre Hatası (Okunan − Gerçek)</td><td id="telErrAlt">0 ft</td></tr>
+              <tr><td>VSI Dinamik Gecikme Hatası</td><td id="telErrVsi">0 ft/dk</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EĞİTİM BÖLÜMLERİ -->
+  <main class="content">
+    <div class="container">
+
+      <!-- BÖLÜM 1 -->
+      <article id="sec1" class="chapter">
+        <h2>1. Pitot-Statik Sistem Ne Ölçer?</h2>
+        <p>
+          Bir hava aracının emniyetli uçuşu için gereken en temel üç aerodinamik büyüklük — <strong>hava hızı</strong>,
+          <strong>irtifa</strong> ve <strong>dikey hız</strong> — doğrudan dış havanın basınç bilgisinden türetilir.
+          Bunun için gövde üzerinde iki farklı basınç noktası bulunur:
+        </p>
+        <ul>
+          <li><strong>Statik Basınç (P<sub>s</sub>):</strong> Akışa tam dik açılmış gövde yan deliklerinden (statik port) alınır. Havanın hareketsiz (durgun) atmosferik basıncıdır ve irtifa arttıkça düşer.</li>
+          <li><strong>Toplam (Durgunluk) Basınç (P<sub>t</sub>):</strong> Akışa doğrudan bakan pitot tüpünün ucundan alınır. Havanın tüp ağzında durdurulmasıyla statik basınca ek olarak hareket enerjisi (dinamik basınç) de ölçülür.</li>
+          <li><strong>Dinamik Basınç (q):</strong> Toplam basınç ile statik basınç arasındaki farktır ve doğrudan uçağın hava hızına bağlıdır.</li>
+        </ul>
+        <div class="eq-box">
+          <strong>Bernoulli Bağıntısı (Sıkıştırılamaz, M &lt; 0.3):</strong> &nbsp;
+          P<sub>t</sub> = P<sub>s</sub> + q = P<sub>s</sub> + ½ · ρ · V<sub>TAS</sub><sup>2</sup>
+          <br />
+          <strong>ISA Troposfer Basınç Modeli (h ≤ 36 089 ft):</strong> &nbsp;
+          P<sub>s</sub>(h) = P<sub>0</sub> · (1 − L·h / T<sub>0</sub>)<sup>g / (R·L)</sup>
+          <span class="eq-note">(L = 0.0065 K/m, g/(R·L) ≈ 5.25588, R = 287.05 J/kg·K)</span>
+        </div>
+      </article>
+
+      <!-- BÖLÜM 2 -->
+      <article id="sec2" class="chapter">
+        <h2>2. Ölçüm Zinciri ve Üç Göstergenin İç Yapısı</h2>
+        <p>
+          AEE 203 dersinde ele alınan genel ölçüm sistemi mimarisi (<em>birincil algılayıcı → dönüştürücü → işleme → gösterge</em>),
+          klasik uçuş göstergelerinde tamamen mekanik pnömatik bileşenlerle gerçekleştirilir. Bu göstergeler dış elektrik enerjisine
+          ihtiyaç duymadan doğrudan ölçülen akışkanın basınç enerjisiyle çalıştıkları için <strong>pasif</strong>, ibreyi bir ölçek üzerinde
+          hareket ettirdikleri için <strong>sapma tipi (deflection-type)</strong> ve sürekli çıkış verdikleri için <strong>analog</strong> enstrümanlardır.
+        </p>
+
+        <div class="chain-grid">
+          <div class="chain-step">
+            <span class="step-num">1</span>
+            <strong>Birincil Algılayıcı</strong>
+            <p>Pitot tüpü (P<sub>t</sub>) ve statik port (P<sub>s</sub>)</p>
+          </div>
+          <div class="chain-arrow">→</div>
+          <div class="chain-step">
+            <span class="step-num">2</span>
+            <strong>Dönüştürücü</strong>
+            <p>Aneroid kapsül veya elastik fark basınç diyaframı (Basınç → Yer değiştirme)</p>
+          </div>
+          <div class="chain-arrow">→</div>
+          <div class="chain-step">
+            <span class="step-num">3</span>
+            <strong>Sinyal İşleme</strong>
+            <p>Dişli/kol mekanizması, sıcaklık bimetal kompanzasyonu, VSI kılcal sızıntı tüpü</p>
+          </div>
+          <div class="chain-arrow">→</div>
+          <div class="chain-step">
+            <span class="step-num">4</span>
+            <strong>Gösterge</strong>
+            <p>Kokpit kadranı ve ibre (kt, ft, ft/dk)</p>
+          </div>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Gösterge</th>
+              <th>Bağlı Hatlar</th>
+              <th>İç Algılama Elemanı</th>
+              <th>Ölçülen Büyüklük</th>
+              <th>Dinamik Karakteristik</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>ASI (Hava Hızı)</strong></td>
+              <td>P<sub>t</sub> + P<sub>s</sub></td>
+              <td>Fark basınç diyaframı (içinde P<sub>t</sub>, kasada P<sub>s</sub>)</td>
+              <td>q = P<sub>t</sub> − P<sub>s</sub></td>
+              <td>Yaklaşık 0. / hızlı 2. derece</td>
+            </tr>
+            <tr>
+              <td><strong>Altimetre</strong></td>
+              <td>Yalnızca P<sub>s</sub></td>
+              <td>Vakumlu aneroid kapsül yığını</td>
+              <td>Mutlak P<sub>s</sub></td>
+              <td>Düşük gecikme + mekanik histerezis</td>
+            </tr>
+            <tr>
+              <td><strong>VSI (Varyometre)</strong></td>
+              <td>Yalnızca P<sub>s</sub></td>
+              <td>Diyafram + kalibreli kılcal sızıntı (metering leak)</td>
+              <td>dP<sub>s</sub>/dt (Basınç değişim hızı)</td>
+              <td><strong>1. derece gecikme (τ ≈ 6–9 s)</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+
+      <!-- BÖLÜM 3 -->
+      <article id="sec3" class="chapter">
+        <h2>3. Altimetre, Kollsman Ayarı (QNH) ve Sistematik Hata (Bias)</h2>
+        <p>
+          Altimetre gerçekte yerden yüksekliği değil, yalnızca statik basıncı (P<sub>s</sub>) ölçer ve bunu standart atmosfer tablosuna
+          göre irtifaya çevirir. Meteorolojik koşullar nedeniyle deniz seviyesi basıncı (gerçek QNH) değiştiğinde, pilot Kollsman
+          penceresini güncellemezse gösterge tüm irtifalarda sabit bir <strong>sıfır kayması (zero drift / bias)</strong> üretir.
+        </p>
+        <div class="callout">
+          <strong>Kritik Havacılık Kuralı ("High to Low, Look Out Below"):</strong>
+          Gerçek QNH 1013.25 hPa yerine 993.25 hPa'ya düştüğünde (alçak basınç bölgesi), altimetreye 1013.25 girili kalırsa
+          cihaz daha düşük basıncı daha yüksek irtifa sanır. Deniz seviyesinde <strong>1 hPa basınç hatası ≈ 27.5 ft</strong>
+          irtifa sapmasına yol açar; 20 hPa'lık hata uçağın gerçekte olduğundan <strong>~550 ft daha alçakta</strong> uçmasına neden olur.
+          Aynı tehlike ISA'dan çok daha soğuk havada uçarken de (soğuk hava sütunu sıkıştığı için) ortaya çıkar.
+        </div>
+        <button class="btn-load" data-load="qnhError" type="button">↗ Simülatöre Yükle: 20 hPa Yanlış QNH Senaryosu</button>
+      </article>
+
+      <!-- BÖLÜM 4 -->
+      <article id="sec4" class="chapter">
+        <h2>4. Hava Hızı Göstergesi (ASI): IAS ve TAS Neden Farklıdır?</h2>
+        <p>
+          Hava hızı göstergesi dinamik basıncı (q = ½·ρ·V<sub>TAS</sub><sup>2</sup>) ölçer, ancak mekanik kadranı yalnızca
+          deniz seviyesi standart hava yoğunluğuna (<strong>ρ<sub>0</sub> = 1.225 kg/m³</strong>) göre kalibre edilmiştir:
+        </p>
+        <div class="eq-box">
+          V<sub>IAS</sub> = √( 2 · (P<sub>t</sub> − P<sub>s</sub>) / ρ<sub>0</sub> )
+          &nbsp;&nbsp;&nbsp;⇒&nbsp;&nbsp;&nbsp;
+          V<sub>IAS</sub> = V<sub>TAS</sub> · √( ρ / ρ<sub>0</sub> )
+        </div>
+        <p>
+          İrtifa yükseldikçe hava seyrekleşir (ρ düşer). Örneğin <strong>10 000 ft</strong> irtifada hava yoğunluğu deniz seviyesinin
+          yaklaşık %73.8'ine iner (ρ ≈ 0.905 kg/m³). Bu nedenle gerçek hızı <strong>150 kt TAS</strong> olan bir uçağın ASI ekranında
+          yaklaşık <strong>128.9 kt IAS</strong> okunur. Bu bir cihaz arızası değildir; aksine uçağın kanatlarına etkiyen aerodinamik
+          taşıma ve perdövites (stall) hızı da aynı yoğunlukla değiştiği için pilot açısından IAS doğrudan aerodinamik emniyet referansıdır.
+        </p>
+        <button class="btn-load" data-load="highAlt" type="button">↗ Simülatöre Yükle: 10.000 ft IAS / TAS Ayrışması</button>
+      </article>
+
+      <!-- BÖLÜM 5 -->
+      <article id="sec5" class="chapter">
+        <h2>5. Varyometre (VSI) ve 1. Derece Dinamik Gecikme (τ)</h2>
+        <p>
+          Varyometrede statik basınç diyaframın içine anında girerken, diyaframı çevreleyen kapalı kasaya çok ince bir
+          <strong>kalibreli kılcal tüp (metering leak)</strong> üzerinden yavaşça sızar. Tırmanış sırasında kasa basıncı dışarıdaki
+          düşen basıncı hemen yakalayamadığı için oluşan geçici basınç farkı ibreyi saptırır. Bu pnömatik direnç–hacim (RC) eşdeğeri,
+          dersin 4. haftasında işlenen <strong>1. derece ölçüm sistemi</strong> diferansiyel denklemini birebir izler:
+        </p>
+        <div class="eq-box">
+          τ · d(VSI<sub>gösterge</sub>)/dt + VSI<sub>gösterge</sub> = VSI<sub>gerçek</sub>
+          &nbsp;&nbsp;&nbsp;⇒&nbsp;&nbsp;&nbsp;
+          Basamak Tepkisi: &nbsp; VSI(t) = RoC · (1 − e<sup>−t / τ</sup>)
+        </div>
+        <p>
+          Zaman sabiti <strong>τ</strong>, ani bir tırmanış başlangıcında göstergenin gerçek dikey hızın <strong>%63.2</strong>'sine
+          ulaşması için geçen süredir. Kararlı okumaya ulaşmak (~%95–%99) 3τ ile 5τ arasında sürer. Aşağıdaki etkileşimli grafikte
+          τ değerini değiştirerek gecikmeyi inceleyin:
+        </p>
+
+        <!-- Etkileşimli VSI 1. Derece Mini Grafik -->
+        <div class="mini-lab">
+          <div class="mini-controls">
+            <label>Zaman Sabiti (τ): <strong id="miniTauVal">6.0 s</strong>
+              <input id="miniTau" type="range" min="1" max="14" step="0.5" value="6" />
+            </label>
+            <label>Basamak Tırmanış (RoC): <strong id="miniRocVal">1000 ft/dk</strong>
+              <input id="miniRoc" type="range" min="200" max="2000" step="100" value="1000" />
+            </label>
+            <div class="mini-stats" id="miniStats">t = τ anında: 632 ft/dk (%63.2) · %95 oturma (3τ): 18.0 s</div>
+          </div>
+          <canvas id="vsiStepCanvas" width="840" height="240"></canvas>
+        </div>
+
+        <button class="btn-load" data-load="vsiStep" type="button">↗ Simülatöre Yükle: Canlı VSI Basamak Testi</button>
+      </article>
+
+      <!-- BÖLÜM 6 -->
+      <article id="sec6" class="chapter">
+        <h2>6. Tıkanma ve Arıza Senaryoları (Hata Analizi)</h2>
+        <p>
+          Pitot-statik sistemdeki buzlanma, böcek girişi veya unutulmuş koruma kılıfı gibi pnömatik tıkanmalar,
+          göstergelerin tamamen ikna edici ama ölümcül derecede yanlış değerler göstermesine yol açabilir.
+          Her bir arıza modunun fiziksel sonucunu aşağıdaki matristen inceleyip doğrudan simülatörde test edin:
+        </p>
+
+        <table class="data-table fault-matrix">
+          <thead>
+            <tr>
+              <th>Arıza Senaryosu</th>
+              <th>ASI (Hava Hızı)</th>
+              <th>Altimetre</th>
+              <th>VSI (Varyometre)</th>
+              <th>Test Et</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Pitot Girişi Tıkalı</strong><br /><span class="muted">(Drenaj deliği açık)</span></td>
+              <td class="cell-bad"><strong>0 kt'a düşer</strong> (P<sub>t</sub> drenajdan P<sub>s</sub>'ye boşalır)</td>
+              <td class="cell-ok">Normal</td>
+              <td class="cell-ok">Normal</td>
+              <td><button class="btn-mini" data-load="pitotOnly" type="button">Yükle</button></td>
+            </tr>
+            <tr>
+              <td><strong>Pitot + Drenaj Tıkalı</strong><br /><span class="muted">(Şiddetli buzlanma)</span></td>
+              <td class="cell-bad"><strong>Altimetre gibi davranır:</strong> Tırmanırken hız artıyor, alçalırken azalıyor gibi gösterir!</td>
+              <td class="cell-ok">Normal</td>
+              <td class="cell-ok">Normal</td>
+              <td><button class="btn-mini" data-load="pitotDrain" type="button">Yükle</button></td>
+            </tr>
+            <tr>
+              <td><strong>Ana Statik Port Tıkalı</strong><br /><span class="muted">(P<sub>s</sub> hat içinde hapsolur)</span></td>
+              <td class="cell-bad">Tırmanışta <strong>düşük</strong>, alçalışta <strong>yüksek</strong> hız gösterir</td>
+              <td class="cell-bad"><strong>Tıkanma irtifasında donar</strong></td>
+              <td class="cell-bad"><strong>0 ft/dk'ya iner</strong></td>
+              <td><button class="btn-mini" data-load="staticBlock" type="button">Yükle</button></td>
+            </tr>
+            <tr>
+              <td><strong>Alternatif Statik Açık</strong><br /><span class="muted">(Basınçsız kabin içi)</span></td>
+              <td class="cell-warn">Hafif <strong>yüksek</strong> gösterir (kabin basıncı dışarıdan düşük)</td>
+              <td class="cell-warn">Hafif <strong>yüksek</strong> gösterir</td>
+              <td class="cell-warn">Açılışta anlık tırmanış sıçraması, sonra normal</td>
+              <td><button class="btn-mini" data-load="altStatic" type="button">Yükle</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+
+      <!-- BÖLÜM 7 -->
+      <article id="sec7" class="chapter">
+        <h2>7. Test Prosedürü, Bağımsız Doğrulama ve Model Sınırlamaları</h2>
+
+        <h3>Yapılandırılmış Laboratuvar Test Akışı</h3>
+        <ol>
+          <li><strong>Anla (Understand):</strong> Simülatörü <em>Varsayılan Kurulum</em>a alın; P<sub>t</sub>, P<sub>s</sub>, q birimlerini ve sıfır hata durumunu teyit edin.</li>
+          <li><strong>Tahmin Et (Predict):</strong> İrtifayı 10 000 ft'e çıkarıp hızı 150 kt TAS yaptığınızda IAS'nin 150 kt'tan büyük mü yoksa küçük mü olacağını önce elle hesaplayın.</li>
+          <li><strong>Uygula ve Değiştir (Execute &amp; Modify):</strong> 4 000 ft'te <em>Pitot + Drenaj Tıkalı</em> arızasını açıp +1000 ft/dk tırmanış verin; TAS sabit kalırken ASI ibresinin yükselişini gözlemleyin.</li>
+          <li><strong>Doğrula ve Yorumla (Validate &amp; Explain):</strong> Aşağıdaki bağımsız analitik doğrulama tablosunu çalıştırarak el hesabı ile simülatör motorunu karşılaştırın.</li>
+        </ol>
+
+        <h3>Bağımsız Analitik Doğrulama (El Hesabı vs. Simülatör)</h3>
+        <p>
+          Aşağıdaki 4 referans çalışma noktası, ISA barometrik formülü, Bernoulli denklemi ve 1. derece basamak yanıtı ile
+          bağımsız olarak hesaplanmıştır. <strong>"Simülatörle Doğrula"</strong> butonuna bastığınızda simülatörün fizik motoru bu 4
+          koşulu anlık çalıştırır ve bağıl sapmayı hesaplar:
+        </p>
+        <button id="btnValidate" class="btn btn-primary" type="button" style="margin-bottom: 14px;">✓ 4 Referans Noktasını Simülatörle Doğrula</button>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Doğrulama Durumu</th>
+              <th>Girdiler</th>
+              <th>Analitik El Hesabı</th>
+              <th>Simülatör Çıktısı</th>
+              <th>Sapma</th>
+            </tr>
+          </thead>
+          <tbody id="validationBody">
+            <tr>
+              <td><strong>V1 · Deniz Seviyesi Referansı</strong></td>
+              <td>h = 0 ft, TAS = 100 kt, QNH = 1013.25</td>
+              <td>q = 16.21 hPa, IAS = 100.0 kt</td>
+              <td class="val-sim">—</td>
+              <td class="val-diff">—</td>
+            </tr>
+            <tr>
+              <td><strong>V2 · Yüksek İrtifa Yoğunluk Etkisi</strong></td>
+              <td>h = 10 000 ft, TAS = 150 kt, ISA</td>
+              <td>P<sub>s</sub> = 696.82 hPa, IAS = 128.9 kt</td>
+              <td class="val-sim">—</td>
+              <td class="val-diff">—</td>
+            </tr>
+            <tr>
+              <td><strong>V3 · Kollsman QNH Bias Testi</strong></td>
+              <td>h = 0 ft, Gerçek QNH = 993.25, Ayar = 1013.25</td>
+              <td>Okunan İrtifa = +550.9 ft</td>
+              <td class="val-sim">—</td>
+              <td class="val-diff">—</td>
+            </tr>
+            <tr>
+              <td><strong>V4 · VSI 1. Derece Zaman Sabiti</strong></td>
+              <td>RoC = +1000 ft/dk, τ = 6.0 s, t = 6.0 s</td>
+              <td>VSI(τ) = 632.1 ft/dk (%63.2)</td>
+              <td class="val-sim">—</td>
+              <td class="val-diff">—</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Model Varsayımları ve Sınırlamalar</h3>
+        <ul>
+          <li><strong>Sıkıştırılamaz Akış Sınırı:</strong> ASI modeli Bernoulli'nin sıkıştırılamaz formülünü kullanır (M &lt; 0.3 için geçerlidir; daha yüksek hızlarda simülatör telemetri tablosunda sıkıştırılabilirlik uyarısı verir).</li>
+          <li><strong>Troposfer Sınırı:</strong> ISA modeli sabit sıcaklık düşüş oranı (L = 0.0065 K/m) ile 36 089 ft altına kadar geçerlidir; stratosfer bölgesi modellenmemiştir.</li>
+          <li><strong>Mekanik İdealizasyon:</strong> Dişli boşluğu (backlash), kapsül histerezisi ve hücum açısına bağlı statik konum hatası (PEC) sadeleştirme amacıyla modele dahil edilmemiştir.</li>
+        </ul>
+      </article>
+
+      <!-- BÖLÜM 8 -->
+      <article id="sec8" class="chapter">
+        <h2>8. Kendini Test Et (Arıza Teşhis ve Teori Quizi)</h2>
+        <p>Her soruda bir şık seçin; doğru yanıtı ve mühendislik gerekçesini anında görün.</p>
+        <div id="quizScore" class="quiz-score">Puan: 0 / 6</div>
+        <div id="quizContainer" class="quiz-container"></div>
+        <button id="btnQuizReset" class="btn-load" type="button" style="margin-top: 14px;">↺ Quizi Yeniden Başlat</button>
+      </article>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p><strong>AEE 203 Measurement Techniques &amp; Instrumentation</strong> · Pitot-Statik Sistem Sanal Ölçüm Laboratuvarı</p>
+      <p class="footer-note">
+        Kaynaklar: Morris &amp; Langari (3rd ed.), FAA-H-8083-15B Instrument Flying Handbook.
+        Simülatör bir eğitim modelidir; tüm basınç ve gösterge değerleri ISA ve Bernoulli denklemlerinden gerçek zamanlı hesaplanır.
+      </p>
+    </div>
+  </footer>
+
+  <script src="i18n.js"></script>
+  <script src="sim.js"></script>
+  <script src="sim.js"></script>
+</body>
+</html>

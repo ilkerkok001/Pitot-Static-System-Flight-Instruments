@@ -1,0 +1,986 @@
+:root {
+    --bg-page: #f8fafc;
+    --bg-card: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #475569;
+    --border-light: #e2e8f0;
+  
+    --sim-bg: #0b1120;
+    --sim-card: #131c31;
+    --sim-border: #24324d;
+    --sim-text: #e2e8f0;
+    --sim-muted: #94a3b8;
+  
+    --col-pt: #38bdf8;
+    --col-ps: #4ade80;
+    --col-warn: #fb923c;
+    --col-err: #f87171;
+    --col-accent: #2563eb;
+  }
+  
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  
+  html {
+    scroll-behavior: smooth;
+  }
+  
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    background: var(--bg-page);
+    color: var(--text-main);
+    line-height: 1.65;
+  }
+  
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+  
+  /* Üst Sabit Menü */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid #1e293b;
+  }
+  
+  .topbar-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  
+  .brand {
+    color: #f8fafc;
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 0.95rem;
+    letter-spacing: 0.2px;
+  }
+  
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  
+  .nav-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.82rem;
+    padding: 4px 9px;
+    border-radius: 6px;
+    transition: background 0.15s, color 0.15s;
+  }
+  
+  .nav-links a:hover {
+    background: #1e293b;
+    color: #38bdf8;
+  }
+  
+  /* Hero */
+  .hero {
+    background: linear-gradient(180deg, #0f172a 0%, #111c33 100%);
+    color: #f8fafc;
+    padding: 36px 0 28px;
+  }
+  
+  .badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #7dd3fc;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  
+  .hero h1 {
+    font-size: clamp(1.7rem, 3vw, 2.35rem);
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  
+  .lead {
+    color: #cbd5e1;
+    max-width: 780px;
+    font-size: 1.02rem;
+  }
+  
+  /* Simülatör Alanı */
+  .sim-wrapper {
+    background: var(--sim-bg);
+    color: var(--sim-text);
+    padding: 26px 0 36px;
+    border-bottom: 3px solid #1e293b;
+  }
+  
+  .sim-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  
+  .sim-header h2 {
+    font-size: 1.3rem;
+    color: #f8fafc;
+  }
+  
+  .sim-sub {
+    color: var(--sim-muted);
+    font-size: 0.9rem;
+  }
+  
+  .sim-actions {
+    display: flex;
+    gap: 10px;
+  }
+  
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.15s, background 0.15s;
+  }
+  
+  .btn:active {
+    transform: scale(0.98);
+  }
+  
+  .btn-primary {
+    background: var(--col-accent);
+    color: #fff;
+  }
+  
+  .btn-primary:hover {
+    background: #1d4ed8;
+  }
+  
+  .btn-ghost {
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+  }
+  
+  .btn-ghost:hover {
+    background: #28354d;
+  }
+  
+  /* Hazır Senaryo Çubuğu */
+  .preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 14px;
+  }
+  
+  .preset-label {
+    font-size: 0.82rem;
+    color: var(--sim-muted);
+    font-weight: 600;
+    margin-right: 4px;
+  }
+  
+  .preset-btn {
+    background: #182338;
+    color: #cbd5e1;
+    border: 1px solid #2b3c5c;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  
+  .preset-btn:hover {
+    border-color: var(--col-pt);
+    color: #fff;
+  }
+  
+  .preset-btn.active {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: var(--col-pt);
+    color: #fff;
+  }
+  
+  .preset-warn {
+    border-color: rgba(251, 146, 60, 0.45);
+  }
+  
+  .preset-danger {
+    border-color: rgba(248, 113, 113, 0.45);
+  }
+  
+  /* Durum Şeridi */
+  .status-banner {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    margin-bottom: 18px;
+    border-left: 4px solid;
+  }
+  
+  .status-ok {
+    background: rgba(74, 222, 128, 0.1);
+    border-color: var(--col-ps);
+    color: #bbf7d0;
+  }
+  
+  .status-warn {
+    background: rgba(251, 146, 60, 0.14);
+    border-color: var(--col-warn);
+    color: #fed7aa;
+  }
+  
+  .status-err {
+    background: rgba(248, 113, 113, 0.15);
+    border-color: var(--col-err);
+    color: #fecaca;
+  }
+  
+  /* Kokpit Göstergeleri */
+  .gauges-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  
+  .gauge-card {
+    background: var(--sim-card);
+    border: 1px solid var(--sim-border);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+  
+  .gauge-title {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-bottom: 8px;
+  }
+  
+  .gauge-svg {
+    width: 100%;
+    max-width: 210px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  
+  .dial-bezel {
+    fill: #1e293b;
+    stroke: #475569;
+    stroke-width: 3;
+  }
+  
+  .dial-face {
+    fill: #070b14;
+    stroke: #334155;
+    stroke-width: 1.5;
+  }
+  
+  .tick-major {
+    stroke: #e2e8f0;
+    stroke-width: 2;
+  }
+  
+  .tick-minor {
+    stroke: #64748b;
+    stroke-width: 1.2;
+  }
+  
+  .tick-num {
+    fill: #f1f5f9;
+    font-size: 11px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: middle;
+  }
+  
+  .dial-label {
+    fill: #94a3b8;
+    font-size: 8.5px;
+    font-weight: 700;
+    text-anchor: middle;
+    letter-spacing: 0.6px;
+  }
+  
+  .dial-unit {
+    fill: #64748b;
+    font-size: 7.5px;
+    font-weight: 600;
+    text-anchor: middle;
+  }
+  
+  .needle-white {
+    fill: #f8fafc;
+  }
+  
+  .needle-orange {
+    fill: #fb923c;
+  }
+  
+  .needle-cap {
+    fill: #334155;
+    stroke: #94a3b8;
+    stroke-width: 1.5;
+  }
+  
+  .kollsman-box {
+    fill: #020617;
+    stroke: #475569;
+    stroke-width: 1.2;
+  }
+  
+  .kollsman-text {
+    fill: #38bdf8;
+    font-size: 10px;
+    font-family: monospace;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+  
+  .gauge-readout {
+    margin-top: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  
+  .readout-val {
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+  
+  .readout-unit {
+    font-size: 0.85rem;
+    color: var(--col-pt);
+  }
+  
+  .readout-sub {
+    font-size: 0.78rem;
+    color: var(--sim-muted);
+    margin-top: 2px;
+  }
+  
+  /* Pnömatik Devre Şeması */
+  .plumbing-card {
+    background: var(--sim-card);
+    border: 1px solid var(--sim-border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+  }
+  
+  .plumbing-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-bottom: 8px;
+  }
+  
+  .legend {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--sim-muted);
+  }
+  
+  .dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 5px;
+  }
+  
+  .dot-pt { background: var(--col-pt); }
+  .dot-ps { background: var(--col-ps); }
+  .dot-err { background: var(--col-err); }
+  
+  .plumbing-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  
+  .node-box, .inst-box {
+    fill: #0b1324;
+    stroke: #3b4f73;
+    stroke-width: 1.8;
+  }
+  
+  .node-title, .inst-title {
+    fill: #f8fafc;
+    font-size: 12px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+  
+  .node-sub, .inst-sub {
+    fill: #94a3b8;
+    font-size: 10.5px;
+    text-anchor: middle;
+  }
+  
+  .inst-val {
+    fill: #7dd3fc;
+    font-size: 10.5px;
+    font-family: monospace;
+    font-weight: 600;
+    text-anchor: middle;
+  }
+  
+  .drain-box, .alt-box {
+    fill: #0f172a;
+    stroke: #475569;
+    stroke-width: 1.4;
+  }
+  
+  .drain-text, .alt-text {
+    fill: #cbd5e1;
+    font-size: 10px;
+    font-weight: 600;
+    text-anchor: middle;
+  }
+  
+  .pipe-pt {
+    fill: none;
+    stroke: var(--col-pt);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+  }
+  
+  .pipe-ps {
+    fill: none;
+    stroke: var(--col-ps);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+  }
+  
+  .pipe-trapped {
+    fill: none;
+    stroke: var(--col-err);
+    stroke-width: 3.5;
+    stroke-dasharray: 8 5;
+    stroke-linecap: round;
+  }
+  
+  .pipe-alt {
+    fill: none;
+    stroke: var(--col-warn);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+  }
+  
+  .pipe-off {
+    fill: none;
+    stroke: #334155;
+    stroke-width: 2.5;
+    stroke-dasharray: 4 4;
+  }
+  
+  .pipe-label-pt {
+    fill: var(--col-pt);
+    font-size: 11px;
+    font-family: monospace;
+    font-weight: 700;
+  }
+  
+  .pipe-label-ps {
+    fill: var(--col-ps);
+    font-size: 11px;
+    font-family: monospace;
+    font-weight: 700;
+  }
+  
+  .fault-badge-txt {
+    fill: #ffffff;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+  
+  .hidden {
+    display: none;
+  }
+  
+  /* Kontrol & Telemetri Panelleri */
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  
+  .ctrl-panel {
+    background: var(--sim-card);
+    border: 1px solid var(--sim-border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  
+  .ctrl-panel h3 {
+    font-size: 0.92rem;
+    color: #f8fafc;
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--sim-border);
+  }
+  
+  .ctrl-row {
+    margin-bottom: 11px;
+  }
+  
+  .ctrl-row label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: #cbd5e1;
+    margin-bottom: 4px;
+  }
+  
+  .ctrl-row strong {
+    color: #7dd3fc;
+    font-family: monospace;
+  }
+  
+  .ctrl-row input[type="range"] {
+    width: 100%;
+    accent-color: var(--col-pt);
+    cursor: pointer;
+  }
+  
+  .fault-switches {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .switch-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 0.83rem;
+    color: #e2e8f0;
+    background: #0d1526;
+    border: 1px solid #24324d;
+    padding: 7px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  
+  .switch-row input {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--col-err);
+    cursor: pointer;
+  }
+  
+  .switch-alt input {
+    accent-color: var(--col-warn);
+  }
+  
+  .tele-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  
+  .tele-table td {
+    padding: 6px 2px;
+    border-bottom: 1px solid #1e293b;
+  }
+  
+  .tele-table td:first-child {
+    color: var(--sim-muted);
+  }
+  
+  .tele-table td:last-child {
+    text-align: right;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 600;
+    color: #f8fafc;
+  }
+  
+  .tele-sep td {
+    border-top: 2px solid #334155;
+    padding-top: 8px;
+  }
+  
+  .txt-ok { color: var(--col-ps) !important; }
+  .txt-warn { color: var(--col-warn) !important; }
+  .txt-err { color: var(--col-err) !important; }
+  
+  /* Eğitim Bölümleri */
+  .content {
+    padding: 28px 0 54px;
+  }
+  
+  .chapter {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 26px 28px;
+    margin-bottom: 22px;
+    scroll-margin-top: 66px;
+  }
+  
+  .chapter h2 {
+    font-size: 1.35rem;
+    color: #0f172a;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #eff6ff;
+  }
+  
+  .chapter h3 {
+    font-size: 1.02rem;
+    color: #1e293b;
+    margin: 18px 0 8px;
+  }
+  
+  .chapter p {
+    margin-bottom: 12px;
+    color: var(--text-main);
+  }
+  
+  .chapter ul, .chapter ol {
+    margin: 0 0 14px 22px;
+  }
+  
+  .chapter li {
+    margin-bottom: 6px;
+  }
+  
+  .eq-box {
+    background: #f1f5f9;
+    border-left: 4px solid var(--col-accent);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.92rem;
+    margin: 14px 0;
+    color: #0f172a;
+  }
+  
+  .eq-note {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  
+  .callout {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-left: 4px solid #ea580c;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-size: 0.94rem;
+  }
+  
+  .btn-load {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  
+  .btn-load:hover {
+    background: #dbeafe;
+  }
+  
+  /* Ölçüm Zinciri Diyagramı */
+  .chain-grid {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 16px 0 20px;
+    flex-wrap: wrap;
+  }
+  
+  .chain-step {
+    flex: 1 1 170px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 12px;
+    position: relative;
+  }
+  
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--col-accent);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-right: 6px;
+  }
+  
+  .chain-step p {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    margin: 6px 0 0;
+  }
+  
+  .chain-arrow {
+    font-size: 1.3rem;
+    color: #64748b;
+    font-weight: 700;
+  }
+  
+  /* Tablolar */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    margin: 12px 0 16px;
+  }
+  
+  .data-table th, .data-table td {
+    border: 1px solid var(--border-light);
+    padding: 9px 11px;
+    text-align: left;
+    vertical-align: top;
+  }
+  
+  .data-table th {
+    background: #f1f5f9;
+    color: #0f172a;
+    font-weight: 700;
+  }
+  
+  .muted {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+  }
+  
+  .cell-ok { background: #f0fdf4; color: #166534; }
+  .cell-warn { background: #fff7ed; color: #9a3412; }
+  .cell-bad { background: #fef2f2; color: #991b1b; }
+  
+  .btn-mini {
+    background: #0f172a;
+    color: #fff;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+  
+  .btn-mini:hover {
+    background: var(--col-accent);
+  }
+  
+  /* VSI Mini Lab */
+  .mini-lab {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 14px 0 16px;
+  }
+  
+  .mini-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 10px;
+    font-size: 0.84rem;
+  }
+  
+  .mini-controls label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .mini-controls strong {
+    color: #fb923c;
+    font-family: monospace;
+  }
+  
+  .mini-stats {
+    font-family: monospace;
+    font-size: 0.8rem;
+    color: #7dd3fc;
+  }
+  
+  #vsiStepCanvas {
+    width: 100%;
+    height: auto;
+    background: #070b14;
+    border-radius: 8px;
+    border: 1px solid #1e293b;
+    display: block;
+  }
+  
+  /* Quiz */
+  .quiz-score {
+    display: inline-block;
+    background: #eff6ff;
+    color: #1e40af;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    font-size: 0.9rem;
+  }
+  
+  .quiz-card {
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    background: #fcfdff;
+  }
+  
+  .quiz-q {
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #0f172a;
+  }
+  
+  .quiz-opts {
+    display: grid;
+    gap: 7px;
+  }
+  
+  .quiz-opt {
+    text-align: left;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 8px 12px;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  
+  .quiz-opt:hover:not(:disabled) {
+    border-color: var(--col-accent);
+    background: #f8fafc;
+  }
+  
+  .quiz-opt.correct {
+    background: #dcfce7;
+    border-color: #16a34a;
+    color: #14532d;
+    font-weight: 600;
+  }
+  
+  .quiz-opt.wrong {
+    background: #fee2e2;
+    border-color: #dc2626;
+    color: #7f1d1d;
+  }
+  
+  .quiz-fb {
+    margin-top: 9px;
+    font-size: 0.85rem;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #334155;
+  }
+  
+  /* Footer */
+  .footer {
+    background: #0f172a;
+    color: #cbd5e1;
+    padding: 24px 0;
+    font-size: 0.86rem;
+  }
+  
+  .footer-note {
+    color: #94a3b8;
+    font-size: 0.8rem;
+    margin-top: 4px;
+  }
+  
+  /* Duyarlı Tasarım */
+  @media (max-width: 900px) {
+    .gauges-grid,
+    .controls-grid {
+      grid-template-columns: 1fr;
+    }
+    .chain-arrow {
+      display: none;
+    }
+  }
+
+  /* Dil Seçici (TR / EN) */
+.lang-switch {
+    display: inline-flex;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 7px;
+    padding: 2px;
+    gap: 2px;
+  }
+  
+  .lang-btn {
+    background: transparent;
+    color: #cbd5e1;
+    border: none;
+    border-radius: 5px;
+    padding: 4px 9px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  
+  .lang-btn:hover {
+    color: #ffffff;
+  }
+  
+  .lang-btn.active {
+    background: #2563eb;
+    color: #ffffff;
+  }
